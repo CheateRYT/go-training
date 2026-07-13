@@ -1,20 +1,28 @@
-# go-training
+# go-training / anonet
 
 ## Cursor Cloud specific instructions
 
-This repository is a Go training project. As of this writing it is a bare skeleton:
-the only tracked file (besides this one) is `README.md`, and there is **no `go.mod`**
-or Go source yet. Keep the following in mind:
+Anonymous social-network backend (Go microservices). Module: `anonet`.
 
-- **Toolchain**: Go is preinstalled (`go version` → `go1.22.2`). `gofmt` and `go vet`
-  ship with the toolchain and are the baseline formatter/linter. `golangci-lint` is
-  not installed; install it on demand only if the project later adopts it.
-- **No module yet**: Standard commands like `go build ./...` / `go test ./...` only
-  work once a `go.mod` exists. Initialize one with `go mod init <module-path>` when you
-  add the first package. Until then there is nothing to build, test, or run.
-- **Dependencies**: There are none. Once a `go.mod` is committed, dependency fetching
-  is handled by `go mod download` (the startup update script runs this only when
-  `go.mod` is present, so it is a safe no-op on the current empty repo).
-- **Standard dev commands** (once code exists): `go run .` (run), `go build ./...`
-  (build), `go test ./...` (test), `go vet ./...` + `gofmt -l .` (lint/format check).
-  These are terminal-only; there is no GUI or long-running service to start.
+### Toolchain
+
+- Go `1.22+` (`gofmt`, `go vet` included).
+- `protoc` + `protoc-gen-go` / `protoc-gen-go-grpc` needed only to regenerate stubs (`make proto`). Generated code under `gen/` is committed.
+
+### Standard commands
+
+| Action | Command |
+|--------|---------|
+| Deps | `go mod tidy` / `make deps` |
+| Tests | `go test ./...` / `make test` |
+| Lint | `go vet ./...` and `gofmt -l .` |
+| Build all | `make build` |
+| Run local stack | `make run` (gateway `:8080`) |
+
+There is no GUI. Long-running processes are the six microservices started by `scripts/run-local.sh`.
+
+### Architecture reminder
+
+- Clients → **API Gateway** (Gin, REST/JSON)
+- Gateway → services via **gRPC**
+- `post` → **NATS** `anonet.post.created` → `feed` (optional; gateway also ingests directly)

@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package post.v1;
+
+option go_package = "anonet/gen/post/v1;postv1";
+
+service PostService {
+  rpc Create(CreatePostRequest) returns (Post);
+  rpc Get(GetPostRequest) returns (Post);
+  rpc Delete(DeletePostRequest) returns (DeletePostResponse);
+  rpc ListByAuthor(ListByAuthorRequest) returns (ListPostsResponse);
+  rpc GetBatch(GetBatchRequest) returns (ListPostsResponse);
+  rpc Like(LikeRequest) returns (LikeResponse);
+  rpc Unlike(UnlikeRequest) returns (UnlikeResponse);
+}
+
+message Post {
+  string id = 1;
+  string author_id = 2;
+  string body = 3;
+  int64 like_count = 4;
+  int64 created_at_unix = 5;
+  bool liked_by_viewer = 6;
+}
+
+message CreatePostRequest {
+  string author_id = 1;
+  string body = 2;
+}
+
+message GetPostRequest {
+  string id = 1;
+  string viewer_id = 2;
+}
+
+message DeletePostRequest {
+  string id = 1;
+  string requester_id = 2;
+}
+
+message DeletePostResponse {
+  bool deleted = 1;
+}
+
+message ListByAuthorRequest {
+  string author_id = 1;
+  string viewer_id = 2;
+  int32 limit = 3;
+  string cursor = 4;
+}
+
+message GetBatchRequest {
+  repeated string ids = 1;
+  string viewer_id = 2;
+}
+
+message ListPostsResponse {
+  repeated Post posts = 1;
+  string next_cursor = 2;
+}
+
+message LikeRequest {
+  string post_id = 1;
+  string identity_id = 2;
+}
+
+message LikeResponse {
+  int64 like_count = 1;
+}
+
+message UnlikeRequest {
+  string post_id = 1;
+  string identity_id = 2;
+}
+
+message UnlikeResponse {
+  int64 like_count = 1;
+}

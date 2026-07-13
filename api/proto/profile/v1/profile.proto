@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package profile.v1;
+
+option go_package = "anonet/gen/profile/v1;profilev1";
+
+service ProfileService {
+  rpc Upsert(UpsertProfileRequest) returns (Profile);
+  rpc Get(GetProfileRequest) returns (Profile);
+  rpc GetBatch(GetBatchRequest) returns (GetBatchResponse);
+}
+
+message Profile {
+  string identity_id = 1;
+  string nickname = 2;
+  string bio = 3;
+  string avatar_url = 4;
+  int64 created_at_unix = 5;
+  int64 updated_at_unix = 6;
+}
+
+message UpsertProfileRequest {
+  string identity_id = 1;
+  string nickname = 2;
+  string bio = 3;
+  string avatar_url = 4;
+}
+
+message GetProfileRequest {
+  string identity_id = 1;
+}
+
+message GetBatchRequest {
+  repeated string identity_ids = 1;
+}
+
+message GetBatchResponse {
+  repeated Profile profiles = 1;
+}

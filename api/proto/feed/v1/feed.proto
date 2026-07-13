@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package feed.v1;
+
+option go_package = "anonet/gen/feed/v1;feedv1";
+
+service FeedService {
+  // Chronological feed of posts from followed identities.
+  rpc Home(HomeFeedRequest) returns (FeedResponse);
+  // Public discovery stream (anonymous global timeline).
+  rpc Discover(DiscoverRequest) returns (FeedResponse);
+  // Ingest a newly created post into feed indexes (called by post service / events).
+  rpc IngestPost(IngestPostRequest) returns (IngestPostResponse);
+}
+
+message FeedItem {
+  string post_id = 1;
+  string author_id = 2;
+  int64 created_at_unix = 3;
+}
+
+message HomeFeedRequest {
+  string identity_id = 1;
+  int32 limit = 2;
+  string cursor = 3;
+}
+
+message DiscoverRequest {
+  string viewer_id = 1;
+  int32 limit = 2;
+  string cursor = 3;
+}
+
+message FeedResponse {
+  repeated FeedItem items = 1;
+  string next_cursor = 2;
+}
+
+message IngestPostRequest {
+  string post_id = 1;
+  string author_id = 2;
+  int64 created_at_unix = 3;
+}
+
+message IngestPostResponse {
+  bool ok = 1;
+}

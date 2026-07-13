@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package social.v1;
+
+option go_package = "anonet/gen/social/v1;socialv1";
+
+service SocialService {
+  rpc Follow(FollowRequest) returns (FollowResponse);
+  rpc Unfollow(UnfollowRequest) returns (UnfollowResponse);
+  rpc ListFollowing(ListEdgesRequest) returns (ListEdgesResponse);
+  rpc ListFollowers(ListEdgesRequest) returns (ListEdgesResponse);
+  rpc IsFollowing(IsFollowingRequest) returns (IsFollowingResponse);
+}
+
+message FollowRequest {
+  string follower_id = 1;
+  string followee_id = 2;
+}
+
+message FollowResponse {
+  bool ok = 1;
+}
+
+message UnfollowRequest {
+  string follower_id = 1;
+  string followee_id = 2;
+}
+
+message UnfollowResponse {
+  bool ok = 1;
+}
+
+message ListEdgesRequest {
+  string identity_id = 1;
+  int32 limit = 2;
+  string cursor = 3;
+}
+
+message ListEdgesResponse {
+  repeated string identity_ids = 1;
+  string next_cursor = 2;
+}
+
+message IsFollowingRequest {
+  string follower_id = 1;
+  string followee_id = 2;
+}
+
+message IsFollowingResponse {
+  bool following = 1;
+}

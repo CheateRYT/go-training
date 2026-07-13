@@ -1,0 +1,78 @@
+services:
+  nats:
+    image: nats:2.10-alpine
+    ports:
+      - "4222:4222"
+    command: ["-js", "-m", "8222"]
+
+  identity:
+    build:
+      context: ..
+      dockerfile: deployments/Dockerfile
+      args: { SERVICE: identity }
+    environment:
+      IDENTITY_LISTEN_ADDR: ":9001"
+      JWT_SECRET: dev-anonet-secret-change-me
+    ports:
+      - "9001:9001"
+
+  profile:
+    build:
+      context: ..
+      dockerfile: deployments/Dockerfile
+      args: { SERVICE: profile }
+    environment:
+      PROFILE_LISTEN_ADDR: ":9002"
+    ports:
+      - "9002:9002"
+
+  post:
+    build:
+      context: ..
+      dockerfile: deployments/Dockerfile
+      args: { SERVICE: post }
+    environment:
+      POST_LISTEN_ADDR: ":9003"
+      NATS_URL: nats://nats:4222
+    depends_on: [nats]
+    ports:
+      - "9003:9003"
+
+  social:
+    build:
+      context: ..
+      dockerfile: deployments/Dockerfile
+      args: { SERVICE: social }
+    environment:
+      SOCIAL_LISTEN_ADDR: ":9004"
+    ports:
+      - "9004:9004"
+
+  feed:
+    build:
+      context: ..
+      dockerfile: deployments/Dockerfile
+      args: { SERVICE: feed }
+    environment:
+      FEED_LISTEN_ADDR: ":9005"
+      SOCIAL_GRPC_ADDR: social:9004
+      NATS_URL: nats://nats:4222
+    depends_on: [social, nats]
+    ports:
+      - "9005:9005"
+
+  gateway:
+    build:
+      context: ..
+      dockerfile: deployments/Dockerfile
+      args: { SERVICE: gateway }
+    environment:
+      GATEWAY_HTTP_ADDR: ":8080"
+      IDENTITY_GRPC_ADDR: identity:9001
+      PROFILE_GRPC_ADDR: profile:9002
+      POST_GRPC_ADDR: post:9003
+      SOCIAL_GRPC_ADDR: social:9004
+      FEED_GRPC_ADDR: feed:9005
+    ports:
+      - "8080:8080"
+    depends_on: [identity, profile, post, social, feed]
